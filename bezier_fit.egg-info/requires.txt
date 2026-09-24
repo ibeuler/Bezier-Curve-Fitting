@@ -1,0 +1,15 @@
+numpy>=1.22
+scipy>=1.8
+
+[dev]
+build>=1.0
+jupyter>=1.0
+matplotlib>=3.5
+pytest>=7.0
+twine>=4.0
+
+[plot]
+matplotlib>=3.5
+
+[torch]
+torch>=2.0

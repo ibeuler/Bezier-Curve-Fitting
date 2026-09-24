@@ -1,0 +1,4 @@
+*.md
+!README.md
+integrate_fitted_bezier_curve.ipynb
+.venv

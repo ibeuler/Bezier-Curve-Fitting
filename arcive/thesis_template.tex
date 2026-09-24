@@ -1,0 +1,163 @@
+\documentclass[12pt, a4paper]{article}
+
+% Dil ve Font Ayarları
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[turkish]{babel}
+\usepackage{mathptmx} % Times New Roman benzeri font
+
+% Sayfa Düzeni (Sol: 3cm, Sağ: 2cm, Üst: 2.5cm, Alt: 2.5cm)
+\usepackage[top=2.5cm, bottom=2.5cm, left=3cm, right=2cm]{geometry}
+
+% Satır Aralıkları ve Paragraf
+\usepackage{setspace}
+\singlespacing % Tek (1.0) satır aralığı
+\setlength{\parindent}{1.25cm} % Paragraf başlangıçları 1.25 cm asılı
+
+% Başlık Biçimlendirmeleri
+\usepackage{titlesec}
+% Bölüm başlıkları koyu, justify (iki yana yaslı)
+\titleformat{\section}[hang]{\normalfont\fontsize{12}{14}\bfseries}{\thesection.}{1em}{}
+\titleformat{\subsection}[hang]{\normalfont\fontsize{12}{14}\bfseries}{\thesubsection.}{1em}{}
+\titleformat{\subsubsection}[hang]{\normalfont\fontsize{12}{14}\bfseries}{\thesubsubsection.}{1em}{}
+
+% Denklem Ayarları (Sola dayalı, 1cm içeriden, 12pt boşluk)
+\usepackage[fleqn]{amsmath}
+\setlength{\mathindent}{1cm}
+\setlength{\abovedisplayskip}{12pt}
+\setlength{\belowdisplayskip}{12pt}
+\setlength{\abovedisplayshortskip}{12pt}
+\setlength{\belowdisplayshortskip}{12pt}
+
+% Tablo ve Şekil Başlıkları
+\usepackage{caption}
+% Tablo başlıkları üstte, Şekil başlıkları altta (satırbaşından başlayarak)
+\captionsetup{justification=justified, singlelinecheck=false, labelfont=bf}
+\captionsetup[table]{position=top}
+\captionsetup[figure]{position=bottom}
+
+% Kaynakça için numaratik sistem (Köşeli parantez)
+\usepackage[numbers,sort&compress]{natbib}
+\renewcommand{\bibname}{Kaynaklar}
+\renewcommand{\refname}{Kaynaklar}
+
+% İçindekiler vs. isim düzeltmeleri
+\addto\captionsturkish{
+  \renewcommand{\contentsname}{İçindekiler}
+  \renewcommand{\figurename}{Şekil}
+  \renewcommand{\tablename}{Tablo}
+}
+
+\begin{document}
+
+% --- DIŞ VE İÇ KAPAK (Tez Kapak Örneğine göre tasarlanmalı) ---
+\begin{titlepage}
+    \begin{center}
+        \vspace*{2cm}
+        {\Large \bfseries T.C. \\ İSTANBUL ÜNİVERSİTESİ \\ MÜHENDİSLİK FAKÜLTESİ} \\
+        \vspace{3cm}
+        {\Large \bfseries BİTİRME ÖDEVİ BAŞLIĞI} \\
+        \vspace{2cm}
+        {\large \bfseries Öğrenci Adı SOYADI} \\
+        \vspace{4cm}
+        {\large \bfseries Bölüm Adı} \\
+        \vspace{1.5cm}
+        {\large \bfseries Danışman: Unvan Ad Soyad} \\
+        \vfill
+        {\large \bfseries Ay, Yıl \\ İstanbul}
+    \end{center}
+\end{titlepage}
+
+\clearpage
+% Numaralandırma Giriş'e kadar romen rakamıyla yapılabilir veya gizlenebilir (Kılavuzda Giriş'ten itibaren 1,2,3 diyor)
+\pagenumbering{roman} 
+
+% --- ÖNSÖZ ---
+\clearpage
+\section*{Önsöz}
+\addcontentsline{toc}{section}{Önsöz}
+Bitirme ödeviyle ilgili tanıtıcı kısa bir paragrafı takiben ödevi destekleyen kişi, kurum vb. teşekkür edilir.
+Metin tek satır aralıklı, 12 punto Times New Roman ve iki yana yaslı olarak yazılmalıdır. Paragraf başları 1.25 cm içeriden başlar.
+
+% --- İÇİNDEKİLER ---
+\clearpage
+\tableofcontents
+
+% --- GİRİŞ VE METİN (Buradan itibaren Arap rakamlarıyla sayfa no) ---
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\section{Giriş}
+Ödevin tanıtımının yapıldığı bölümdür. Bu bölümde ödev konusu ve önemi ile ödev bölümlerinin içerikleri hakkında bilgi verilir. Sonunda ödevde yapılması düşünülen çalışmanın amacı belirtilir. Birinci derece başlıklardan Önsöz, İçindekiler, Giriş ve Kaynaklar her zaman sayfa başlarında yer almalıdır.
+
+\section{Genel Kısımlar}
+Bu bölümde ödev konusu ile ilgili bugüne kadar yapılmış çalışmalar kurallara uyularak açıklanmalıdır. Atıflar köşeli parantez ile veya yazar soyadı ve yıl (Harvard) formatında verilebilir. Örneğin bu bir atıftır \cite{ornek_makale}.
+
+\subsection{Denklemler}
+Denklemler yazı alanının sol kenarının 1 cm içinden başlanarak yazılır. Üstte ve altta 12 punto boşluk bırakılır. Formül numarası en sağa hizalanır:
+\begin{equation}
+    E = mc^2
+\end{equation}
+
+\section{Materyal ve Yöntem}
+Araştırmanın metodolojisi, alanının açıklandığı bölümdür. Çalışmada kullanılan her türlü deney aleti, araç, malzeme, teori vb. bu bölümde anlatılır.
+
+\subsection{Tablolar ve Şekiller}
+Tablo başlıkları tablonun üstünde, şekil başlıkları ise şeklin altında yer alır.
+
+\begin{table}[h]
+    \caption{Örnek Tablo Başlığı}
+    \centering
+    \begin{tabular}{|c|c|c|}
+        \hline
+        Sütun 1 & Sütun 2 & Sütun 3 \\
+        \hline
+        Veri A & Veri B & Veri C \\
+        Veri X & Veri Y & Veri Z \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\begin{figure}[h]
+    \centering
+    \rule{4cm}{3cm} % Örnek bir resim/şekil alanı
+    \caption{Örnek Şekil Başlığı}
+\end{figure}
+
+\section{Bulgular}
+Ödev çalışmasının bulguları bu bölümde açıklanır.
+
+\section{Tartışma ve Sonuç}
+Çalışma bulgularının değerlendirilmesi ile varılan sonuçlar mevcut literatür bilgisi ile birlikte yorumlanır. Çalışmanın geliştirilmesi için ileride yapılacak araştırmalara yönelik önerilerde bulunulur.
+
+% --- KAYNAKLAR ---
+\clearpage
+\addcontentsline{toc}{section}{Kaynaklar}
+% Eğer bir .bib dosyası kullanacaksanız aşağıdaki satırları açıp thebibliography kısmını silebilirsiniz:
+% \bibliographystyle{unsrtnat}
+% \bibliography{referanslar}
+
+\begin{thebibliography}{99}
+
+\bibitem{ornek_makale}
+EVANS, W.A., 1994, Approaches to intelligent information retrieval, \textit{Information processing and management}, 7 (2), 147-168.
+
+\bibitem{ornek_kitap}
+MERCER, P.A. and SMITH, G., 1993, \textit{Private viewdata in the UK}, 2nd ed., Longman, London, 123-4567-890.
+
+\end{thebibliography}
+
+% --- EKLER ---
+\clearpage
+\section*{Ekler}
+\addcontentsline{toc}{section}{Ekler}
+Ödev çalışmasında kullanılan hesaplamalar, tablolar, şekiller metin içinde akışı bölecek kadar çoksa bu bölümde yer alır.
+
+% --- ÖZGEÇMİŞ ---
+\clearpage
+\section*{Özgeçmiş}
+\addcontentsline{toc}{section}{Özgeçmiş}
+Yazarın kısa özgeçmişi buraya eklenebilir.
+
+\end{document}
