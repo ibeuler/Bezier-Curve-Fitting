@@ -1,5 +1,10 @@
 # bezier-fit
 
+[![CI](https://github.com/ibeuler/Bezier-Curve-Fitting/actions/workflows/ci.yml/badge.svg)](https://github.com/ibeuler/Bezier-Curve-Fitting/actions/workflows/ci.yml)
+[![PyPI version](https://img.shields.io/pypi/v/bezier-fit.svg)](https://pypi.org/project/bezier-fit/)
+[![Python versions](https://img.shields.io/pypi/pyversions/bezier-fit.svg)](https://pypi.org/project/bezier-fit/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
 N-dimensional Bezier fitting for scientific computing and loss-landscape
 exploration. The package evaluates curves, surfaces, and hypersurfaces through
 one generalized parameter-axis pipeline,
@@ -7,14 +12,15 @@ fits sampled data with SciPy or Adam, supports adaptive control-point selection,
 and exposes analytical evaluation, derivatives, and global minimum finding on
 the constructed Bezier region.
 
-> **Status:** Alpha. The public API is usable, but breaking changes may still
-> occur before the first stable release.
+> **Status:** Beta. The core API is tested and ready for use; minor breaking changes may still
+> occur before v1.0.0.
 
 ## Features
 
 - N-dimensional Bezier curve, surface, and hypersurface evaluation.
 - Chord-length parameterization for non-uniform samples.
-- SciPy optimization, including L-BFGS-B.
+- Direct SVD (`gelsd`) and column-pivoted Householder QR linear least squares without normal equations.
+- Box-constrained `L-BFGS-B` and `lsq_linear`, plus simplex variable projection (`optimize_parameters=True`).
 - Adam optimization with a dependency-free NumPy backend.
 - Optional PyTorch Adam backend.
 - Pinned or free endpoints.
@@ -29,12 +35,13 @@ the constructed Bezier region.
 regular surface or hypersurface samples shaped
 `(n_1, ..., n_axes, dimensions)`. Grid axes are normalized independently to
 `[0, 1]`; the fitted control grid is returned in the same shape as the input.
-The grid path uses SciPy optimizers and the shared `evaluate_bezier` engine:
+The grid path uses separable direct SVD/QR solvers (or optional bounded SciPy
+optimizers) and the shared `evaluate_bezier` engine:
 
 ```python
 from bezier_fit import fit_bezier
 
-result = fit_bezier(surface_samples, method="L-BFGS-B")
+result = fit_bezier(surface_samples, degrees=(5, 5), method="svd")
 surface = result.evaluate((u_values, v_values))
 ```
 
@@ -89,7 +96,7 @@ points = np.column_stack((x, np.sin(x)))
 
 result = fit_bezier(
     points,
-    method="L-BFGS-B",
+    method="svd",
     n_control_points=7,
     adaptive=False,
     pin_endpoints=True,
@@ -138,7 +145,7 @@ for direct floating-point evaluation or integration.
 ```python
 result = fit_bezier(
     points,
-    method="L-BFGS-B",
+    method="svd",
     adaptive=True,
     tol=1e-3,
     n_min=3,
@@ -185,12 +192,75 @@ result, offsets, parameter_vectors = fit_loss_along_direction(
     direction,
     span=(-2, 2),
     n_samples=100,
-    fit_kwargs={"method": "L-BFGS-B", "adaptive": True},
+    fit_kwargs={"method": "svd", "adaptive": True},
 )
 ```
 
 Use `fit_loss_along_pca_directions` for slices along PCA directions estimated
 from sampled parameter vectors.
+
+## Divide-and-Conquer Composite Integration
+
+For fast composite numerical integration using local degree-`n` panel SVD fits and exact Bernstein weights (`O(h^(n+1))` scaling on smooth integrands):
+
+```python
+from bezier_fit import bezier_integrate
+
+# Callable integrand
+val = bezier_integrate(lambda x: np.sin(x), a=0.0, b=np.pi, degree=8, n_subdivisions=10)
+print("Integral:", val)
+
+# Discrete noisy data (filters noise via L2 Bernstein projection)
+val_data = bezier_integrate(noisy_xy_data, degree=8, n_subdivisions=10)
+```
+
+## Continuity Checks and Piecewise Bezier Splines
+
+Ensure `C0` (position), `C1` (velocity/tangent), `C2` (acceleration/curvature), and `C3` (jerk) continuity across adjacent segments or fit a global composite spline:
+
+```python
+from bezier_fit import (
+    check_continuity,
+    enforce_continuity,
+    fit_piecewise_bezier,
+)
+
+# Check continuity between two adjacent control polygons
+report = check_continuity(cp1, cp2, order=2, h1=1.0, h2=1.0, tol=1e-5)
+print("C2 Continuous:", report.is_continuous)
+print("Errors:", report.errors)
+
+# Enforce continuity (forward, backward, or symmetric)
+cp1_smooth, cp2_smooth = enforce_continuity(cp1, cp2, order=2, mode="forward")
+
+# Fit composite piecewise Bezier spline with exact linear C0-C3 constraints (nullspace QR/SVD)
+spline = fit_piecewise_bezier(
+    waypoints,
+    n_segments=4,
+    degree=5,
+    continuity=2, # C2 acceleration-continuous
+    pin_endpoints=True,
+)
+eval_pos = spline.evaluate(t_eval)
+eval_acc = spline.evaluate_derivative(t_eval, order=2)
+```
+
+## 3D Regular Grid Surface Reconstruction
+
+Fit compact, differentiable tensor-product Bezier surfaces to regular 3D surface grids `(n_u, n_v, 3)`:
+
+```python
+from bezier_fit import fit_bezier, evaluate_bezier
+
+# cloud_data has shape (n_u, n_v, 3)
+fit_surf = fit_bezier(cloud_data, degrees=(5, 5), method="svd")
+print("Control Grid:", fit_surf.control_points.shape) # e.g. (6, 6, 3)
+
+# Dense surface evaluation and analytical normals
+u_dense = np.linspace(0, 1, 100)
+v_dense = np.linspace(0, 1, 100)
+surf_dense = evaluate_bezier(fit_surf.control_points, u_dense, v_dense)
+```
 
 ## Unified Bezier objects
 
@@ -235,85 +305,46 @@ only an independent baseline.
 
 ## Examples
 
-Open [`examples/bcf_minima.ipynb`](examples/bcf_minima.ipynb) for a compact
-minima workflow showing sampled data, the optimized control polygon, the
-fitted Bezier curve, all stationary points, and the global fitted minimum.
+All example notebooks live in the repository under
+[`examples/`](https://github.com/ibeuler/Bezier-Curve-Fitting/tree/main/examples)
+and save generated figures to `plots/examples/` (keeping report benchmark plots
+in `plots/` intact):
 
-Open [`examples/bcf_integrate.ipynb`](examples/bcf_integrate.ipynb) for a
-complete sampled-function integration workflow. It defines an objective,
-fits its samples, compares callable quadrature with trapezoidal and Simpson
-integration of the samples, integrates the fitted Bezier curve analytically,
-and visualizes the areas and stationary points.
+- [`examples/bcf_analytical.ipynb`](https://github.com/ibeuler/Bezier-Curve-Fitting/blob/main/examples/bcf_analytical.ipynb):
+  Direct SVD fitting, SymPy and power-basis expressions, analytical 1st/2nd
+  derivatives vs. finite differences, residual-verified stationary points,
+  closed-interval minima, and exact rational area comparison.
+- [`examples/bcf_minima.ipynb`](https://github.com/ibeuler/Bezier-Curve-Fitting/blob/main/examples/bcf_minima.ipynb):
+  Adaptive interior minimum search, closed-interval `{0, 1}` endpoint checks,
+  and `fit_loss_barrier` verification of surrogate peaks on the true loss.
+- [`examples/bcf_integrate.ipynb`](https://github.com/ibeuler/Bezier-Curve-Fitting/blob/main/examples/bcf_integrate.ipynb):
+  Comparison of `trapezoid`, `simpson`, single-curve Bezier, and composite
+  `bezier_integrate`, explicitly separating model approximation error from
+  floating-point formula error via `integrate_bezier_area_exact`.
+- [`examples/bcf_DandC_integrate.ipynb`](https://github.com/ibeuler/Bezier-Curve-Fitting/blob/main/examples/bcf_DandC_integrate.ipynb):
+  Composite `bezier_integrate` benchmark across 10 test integrals and a
+  subdivision convergence sweep against SciPy `quad`.
+- [`examples/bcf_higher_dimention.ipynb`](https://github.com/ibeuler/Bezier-Curve-Fitting/blob/main/examples/bcf_higher_dimention.ipynb):
+  Separable SVD tensor-product fitting for quadratic and wave surfaces
+  (analytical surface normals, integrals, and minima) plus a 3-axis scalar
+  field.
+- [`examples/bcf_continuity_and_pointcloud.ipynb`](https://github.com/ibeuler/Bezier-Curve-Fitting/blob/main/examples/bcf_continuity_and_pointcloud.ipynb):
+  Nullspace QR/SVD piecewise `C2`/`C3` trajectory splines (also plotting speed,
+  acceleration, and jerk) and low-degree `(5, 5)` denoising of a noisy `25 x 25`
+  elevation scan (saves `plots/bcf_continuity_and_pointcloud.png`).
+- [`examples/compare_reference_and_library.ipynb`](https://github.com/ibeuler/Bezier-Curve-Fitting/blob/main/examples/compare_reference_and_library.ipynb):
+  Complete 1D walkthrough covering direct `svd`/`qr`, box-constrained
+  `lsq_linear` (`y >= 0`), simplex variable projection
+  (`optimize_parameters=True`), and binary-search adaptive fitting (saves
+  `plots/01_input_data.png` through `plots/05_adaptive_fit.png`).
+- [`examples/integrate_fitted_bezier_curve.ipynb`](https://github.com/ibeuler/Bezier-Curve-Fitting/blob/main/examples/integrate_fitted_bezier_curve.ipynb):
+  End-to-end engineering showcase (closed 2D profile area, 3D helix tangents,
+  and 2D thermal response surface) with an API quick-reference table.
 
-Open [`examples/bcf_analytical.ipynb`](examples/bcf_analytical.ipynb) to see
-how a fitted curve can be represented as explicit parametric polynomials
-`x(t)` and `y(t)`. The example displays the coefficients, differentiates the
-fitted expression, enumerates stationary points, finds the global fitted
-minimum, and computes the signed parametric area. This is useful when the
-fitted curve must be evaluated, differentiated, integrated, or inspected as a
-continuous analytical model rather than as sampled data.
-
-Open [`examples/bcf_higher_dimention.ipynb`](examples/bcf_higher_dimention.ipynb)
-for complementary surface and hypersurface workflows. It uses the same
-generalized evaluator as the curve pipeline, compares analytical
-Bernstein-basis integrals with sampled trapezoidal baselines, visualizes a
-surface, finds fitted-region minima, and prints explicit low-degree
-multi-parameter expressions.
-
-The integration example reports three conventional baselines:
-
-- `quad` integrates the original callable directly and serves as the numerical
-  reference when the callable is available.
-- The trapezoidal rule integrates the sampled points using straight line
-  segments.
-- Simpson integration uses piecewise quadratic interpolation of the samples.
-
-It then computes the Bezier area from the analytical parametric representation:
-`integral y dx = integral y(t) x'(t) dt`. The notebook constructs the SymPy
-expressions returned by `result.analytical_expression()`, differentiates
-`x(t)`, and integrates the resulting symbolic expression. It also compares
-that value with `integrate_bezier_area`, which performs the same mathematical
-integral directly in the Bernstein basis and is more numerically stable for
-high-degree adaptive curves. Finally, it checks the result with quadrature over
-the Bezier parameter. The curve, surface, and hypersurface examples all use
-the same generalized Bernstein basis-contraction pipeline.
-Differences between the Bezier area and `quad(original)` measure approximation
-error from sampling and curve fitting; differences between the sampled rules
-measure discretization error.
-
-[`examples/bcf_DandC_integrate.ipynb`](examples/bcf_DandC_integrate.ipynb) is a
-placeholder for a future divide-and-conquer example using the new library
-methods.
-
-When the notebook is run, it creates a `plots/` directory in the project root
-and saves these PNG files:
-
-- The `bcf_integrate.ipynb` integration example saves
-  `bcf_integrate_samples.png`, `bcf_integrate_fit.png`, and
-  `bcf_integrate_area_comparison.png`.
-- The `bcf_analytical.ipynb` example saves
-  `bcf_analytical_fit.png` and `bcf_analytical_stationary_points.png`.
-- The `bcf_higher_dimention.ipynb` example saves
-  `bcf_higher_dimension_surface.png`.
-- `01_input_data.png` shows the sampled points and their connected path.
-- `02_fitted_bezier_and_control_points.png` shows the optimized control
-  polygon, fitted curve, data points, and pinned endpoints.
-- `03_fitting_residuals.png` shows pointwise residual size and its
-  distribution. Smaller residuals indicate a closer fit.
-- `04_derivative_and_minimum.png` shows the fitted minimum and analytical
-  derivatives with respect to the curve parameter.
-- `05_adaptive_fit.png` shows the result of selecting the control-point count
-  automatically.
-
-For the sample curve in the notebook, a good fit is indicated by a smooth
-Bezier curve following the data, a control polygon that spans the curve
-without excessive oscillation, and residuals concentrated close to zero.
-The reported RMSE summarizes the average pointwise error; it is expressed in
-the same units as the input coordinates. The fitted minimum is a minimum of
-the selected output coordinate of the analytical curve, not a guarantee about
-an unsampled region of the original function. Adaptive fitting increases the
-number of control points until the requested RMSE tolerance is reached or the
-configured maximum is met.
+The reported RMSE summarizes the average pointwise error in the same units as
+the input coordinates. Fitted minima and integrals apply to the constructed
+Bezier approximation; evaluate candidate extrema back on the original function
+when an analytical or callable objective is available.
 
 ## Development and release
 
@@ -344,5 +375,3 @@ python -m twine upload dist/*
 
 Before each release, increment `version` in `pyproject.toml`, build fresh
 artifacts, and verify the package in a clean virtual environment.
-#   B e z i e r - C u r v e - F i t t i n g  
- 

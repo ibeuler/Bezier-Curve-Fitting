@@ -1,0 +1,23 @@
+{
+  "seed": 42,
+  "git_commit": "8cfafd7",
+  "git_working_tree_modified": true,
+  "os": "Windows-10-10.0.26300-SP0",
+  "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
+  "logical_cores": 20,
+  "ram_gb": 31.71,
+  "gpu": {
+    "cuda_available": true,
+    "device_name": "NVIDIA GeForce RTX 3060 Laptop GPU"
+  },
+  "versions": {
+    "python": "3.11.6",
+    "numpy": "2.4.4",
+    "scipy": "1.17.1",
+    "matplotlib": "3.10.8",
+    "bezier_fit": "0.1.0",
+    "torch": "2.5.1+cu121",
+    "sympy": "1.13.1",
+    "pytest": "9.0.2"
+  }
+}

@@ -43,8 +43,6 @@ def initialize_control_points(data, n_ctrl, pin_endpoints=True):
     n_samples = len(data)
     
     if n_ctrl >= n_samples:
-        # If we ask for more control points than data points, just return the data points
-        # padded or interpolated. Here we simply interpolate.
         t_data = np.linspace(0, 1, n_samples)
         t_ctrl = np.linspace(0, 1, n_ctrl)
         ctrl_points = np.zeros((n_ctrl, data.shape[1]))
@@ -52,7 +50,6 @@ def initialize_control_points(data, n_ctrl, pin_endpoints=True):
             ctrl_points[:, d] = np.interp(t_ctrl, t_data, data[:, d])
         return ctrl_points
         
-    # Sample points from the data
     indices = np.linspace(0, n_samples - 1, n_ctrl, dtype=int)
     ctrl_points = data[indices].copy()
     
@@ -83,3 +80,4 @@ def compute_error(fitted, target, metric="rmse"):
         return np.mean(np.abs(diff))
     else:
         raise ValueError(f"Unknown metric {metric}")
+

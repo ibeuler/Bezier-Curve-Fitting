@@ -1,4 +1,11 @@
 include README.md
 include LICENSE
-include implementation_plan.md
-recursive-include examples *.ipynb
+include pyproject.toml
+recursive-include bezier_fit *.py
+prune archive
+prune examples
+prune plots
+prune benchmarks
+prune tests
+prune .github
+global-exclude *.py[cod] __pycache__ *.so *.dylib *.aux *.log *.pdf

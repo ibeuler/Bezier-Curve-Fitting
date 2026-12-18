@@ -5,22 +5,28 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "bezier-fit"
 version = "0.1.0"
-description = "N-dimensional Bezier curve fitting with SciPy and Adam backends"
+description = "N-dimensional Bezier curve and tensor-product fitting with SVD/QR least squares, analytical gradients, Bernstein integration, and companion-matrix root finding"
 readme = "README.md"
 requires-python = ">=3.9"
 license = { file = "LICENSE" }
 authors = [
-    { name = "Bezier Fit contributors" }
+    { name = "Ibrahim H.I. Abushawish" }
 ]
-dependencies = [
-    "numpy>=1.22",
-    "scipy>=1.8",
+keywords = [
+    "bezier",
+    "curve-fitting",
+    "loss-landscape",
+    "bernstein-polynomials",
+    "analytical-integration",
+    "scientific-computing",
+    "optimization",
+    "pytorch",
+    "scipy"
 ]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 4 - Beta",
     "Intended Audience :: Science/Research",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.9",
@@ -28,6 +34,12 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Topic :: Scientific/Engineering",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "numpy>=1.22",
+    "scipy>=1.8",
 ]
 
 [project.optional-dependencies]
@@ -42,6 +54,11 @@ dev = [
     "sympy>=1.10",
     "twine>=4.0",
 ]
+
+[project.urls]
+Homepage = "https://github.com/ibeuler/Bezier-Curve-Fitting"
+Repository = "https://github.com/ibeuler/Bezier-Curve-Fitting"
+Issues = "https://github.com/ibeuler/Bezier-Curve-Fitting/issues"
 
 [tool.setuptools]
 packages = ["bezier_fit"]
