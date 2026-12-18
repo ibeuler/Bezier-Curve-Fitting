@@ -1,8 +1,8 @@
 # bezier-fit
 
 [![CI](https://github.com/ibeuler/Bezier-Curve-Fitting/actions/workflows/ci.yml/badge.svg)](https://github.com/ibeuler/Bezier-Curve-Fitting/actions/workflows/ci.yml)
-[![PyPI version](https://img.shields.io/pypi/v/bezier-fit.svg)](https://pypi.org/project/bezier-fit/)
-[![Python versions](https://img.shields.io/pypi/pyversions/bezier-fit.svg)](https://pypi.org/project/bezier-fit/)
+[![PyPI version](https://img.shields.io/pypi/v/bezier-fitting.svg)](https://pypi.org/project/bezier-fitting/)
+[![Python versions](https://img.shields.io/pypi/pyversions/bezier-fitting.svg)](https://pypi.org/project/bezier-fitting/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 N-dimensional Bezier fitting for scientific computing and loss-landscape
@@ -55,8 +55,10 @@ surface or hypersurface.
 
 ## Installation
 
+The PyPI distribution name is `bezier-fitting`, and the Python import package is `bezier_fit`:
+
 ```bash
-python -m pip install bezier-fit
+python -m pip install bezier-fitting
 ```
 
 For the current checkout:
@@ -74,7 +76,7 @@ python -m pip install -e ".[dev]"
 Enable the optional PyTorch backend:
 
 ```bash
-python -m pip install "bezier-fit[torch]"
+python -m pip install "bezier-fitting[torch]"
 ```
 
 The default Adam backend is NumPy and does not require PyTorch.
@@ -82,7 +84,7 @@ The default Adam backend is NumPy and does not require PyTorch.
 Install the optional SymPy helper for explicit analytical expressions:
 
 ```bash
-python -m pip install "bezier-fit[symbolic]"
+python -m pip install "bezier-fitting[symbolic]"
 ```
 
 ## Quick start
